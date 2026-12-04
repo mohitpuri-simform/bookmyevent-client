@@ -4,10 +4,12 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
+import { EventFilterTabs } from '../../components/EventFilterTabs'
 import { Pagination } from '../../components/Pagination'
 import { routes } from '../../constants/routes'
 import { useAuth } from '../../hooks/auth/useAuth'
 import { useEventsQuery } from '../../hooks/events/useEventsQuery'
+import { useEventFilterParam } from '../../hooks/useEventFilterParam'
 import { usePageParam } from '../../hooks/usePageParam'
 import { hasEventEnded } from '../../lib/eventTime'
 import { posterGradient, posterIcon } from '../../lib/eventPoster'
@@ -19,7 +21,8 @@ export function EventListPage() {
   const [page, setPage] = usePageParam()
   const [searchParams, setSearchParams] = useSearchParams()
   const startFrom = searchParams.get('startFrom') ?? ''
-  const { data, isLoading } = useEventsQuery(page, { startFrom })
+  const [filter, setFilter] = useEventFilterParam()
+  const { data, isLoading } = useEventsQuery(page, { startFrom, filter })
 
   // The filter lives in the URL; changing or clearing it sends you back to page 1.
   function setStartFrom(value: string) {
@@ -31,7 +34,7 @@ export function EventListPage() {
       return params
     })
   }
-  const hasFilter = !!startFrom
+  const hasFilter = !!startFrom || filter !== 'all'
   const events = data?.items
   const { user } = useAuth()
   const isOrganiser = user?.role === ROLES.ORGANISER
@@ -80,6 +83,8 @@ export function EventListPage() {
           )}
         </div>
       </div>
+
+      <EventFilterTabs value={filter} onChange={setFilter} publishedLabel="Upcoming" />
 
       {isLoading && (
         <div className="flex items-center justify-center py-16">

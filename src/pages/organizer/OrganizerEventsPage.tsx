@@ -3,9 +3,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { EventFilterTabs } from '../../components/EventFilterTabs'
 import { Pagination } from '../../components/Pagination'
 import { routes } from '../../constants/routes'
 import { useMyEventsQuery } from '../../hooks/events/useMyEventsQuery'
+import { useEventFilterParam } from '../../hooks/useEventFilterParam'
 import { usePageParam } from '../../hooks/usePageParam'
 import { formatEventEnd, formatEventStart, hasEventEnded } from '../../lib/eventTime'
 import { formatVenue } from '../../lib/venue'
@@ -31,7 +33,8 @@ function SeatOccupancy({ bookedSeats, totalSeats }: { bookedSeats: number; total
 
 export function OrganizerEventsPage() {
   const [page, setPage] = usePageParam()
-  const { data, isLoading } = useMyEventsQuery(page)
+  const [filter, setFilter] = useEventFilterParam()
+  const { data, isLoading } = useMyEventsQuery(page, filter)
   const events = data?.items
   const navigate = useNavigate()
 
@@ -47,6 +50,8 @@ export function OrganizerEventsPage() {
         </Button>
       </div>
 
+      <EventFilterTabs value={filter} onChange={setFilter} />
+
       {isLoading && (
         <div className="flex items-center justify-center py-16">
           <Loader2 className="size-6 animate-spin text-muted-foreground" />
@@ -56,7 +61,7 @@ export function OrganizerEventsPage() {
       {!isLoading && events?.length === 0 && (
         <Card>
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            You haven't created any events yet.
+            {filter === 'all' ? "You haven't created any events yet." : `No ${filter} events.`}
           </CardContent>
         </Card>
       )}

@@ -19,3 +19,6 @@ export interface Event {
   bookedSeats?: number
   availableSeats?: number
 }
+
+/** Server-side list filter: `published` = live and not yet ended, `ended` = end day has passed. */
+export type EventListFilter = 'all' | 'published' | 'ended'
