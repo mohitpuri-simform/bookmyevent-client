@@ -4,26 +4,25 @@ import { apiClient } from '../../api/client'
 import { queryKeys } from '../../api/queryKeys'
 import { PAGE_SIZE } from '../../constants/pagination'
 import type { ApiSuccessBodyWithData, PaginatedResult } from '../../types/api'
-import type { Booking } from '../../types/bookings'
+import type { Ticket } from '../../types/bookings'
 
-interface MyBookingsOptions {
+interface MyTicketsOptions {
   page?: number
   limit?: number
   refetchInterval?: number | false
 }
 
-export function useMyBookingsQuery({
+export function useMyTicketsQuery({
   page = 1,
   limit = PAGE_SIZE,
   refetchInterval = false,
-}: MyBookingsOptions = {}) {
+}: MyTicketsOptions = {}) {
   return useQuery({
-    queryKey: [queryKeys.bookings.mine, page, limit],
-    queryFn: async (): Promise<PaginatedResult<Booking>> => {
-      const { data } = await apiClient.get<ApiSuccessBodyWithData<Booking[]>>(
-        apiRoutes.me.bookings,
-        { params: { page, limit } },
-      )
+    queryKey: [queryKeys.tickets.mine, page, limit],
+    queryFn: async (): Promise<PaginatedResult<Ticket>> => {
+      const { data } = await apiClient.get<ApiSuccessBodyWithData<Ticket[]>>(apiRoutes.me.tickets, {
+        params: { page, limit },
+      })
       return { items: data.data, pagination: data.meta!.pagination! }
     },
     placeholderData: keepPreviousData,

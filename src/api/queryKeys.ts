@@ -37,6 +37,10 @@ export const queryKeys = {
     create: 'checkout-create',
     status: 'checkout-status',
   },
+  tickets: {
+    mine: 'tickets-mine',
+    mineDetail: 'tickets-mine-detail',
+  },
   bookings: {
     mine: 'bookings-mine',
     mineDetail: 'bookings-mine-detail',

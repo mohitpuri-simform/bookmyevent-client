@@ -10,7 +10,8 @@ export interface Booking {
   userId: string
   eventId: string
   priceCents: number
-  ticketRef: string
+  /** The ticket (one reference per purchase per event) this seat belongs to. */
+  ticket?: { id: string; ticketRef: string }
   status: BookingStatus
   cancelledAt: string | null
   cancelledBy: 'USER' | 'ORGANISER' | null
@@ -53,4 +54,18 @@ export interface CancellationPreview {
   stripeFeeCents: number | null
   refundCents: number | null
   canCancel: boolean
+}
+
+/**
+ * What the buyer sees as one ticket: a single reference for everything bought for
+ * one event in one payment. Each seat is its own booking, so each can be cancelled
+ * (and refunded) independently of the others.
+ */
+export interface Ticket {
+  id: string
+  ticketRef: string
+  eventId: string
+  createdAt: string
+  event: NonNullable<Booking['event']>
+  bookings: Booking[]
 }

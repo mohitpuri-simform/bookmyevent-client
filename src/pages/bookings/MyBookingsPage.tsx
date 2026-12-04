@@ -1,19 +1,18 @@
 import { Loader2, MapPin, TicketCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { BookingStatusBadge } from '../../components/BookingStatusBadge'
+import { Badge } from '@/components/ui/badge'
 import { Pagination } from '../../components/Pagination'
 import { routes } from '../../constants/routes'
-import { useMyBookingsQuery } from '../../hooks/bookings/useMyBookingsQuery'
+import { useMyTicketsQuery } from '../../hooks/bookings/useMyTicketsQuery'
 import { usePageParam } from '../../hooks/usePageParam'
 import { posterGradient, posterIcon } from '../../lib/eventPoster'
-import { seatLabel } from '../../lib/seatLabel'
 import { formatEventEnd, formatEventStart } from '../../lib/eventTime'
 import { formatVenue } from '../../lib/venue'
 
 export function MyBookingsPage() {
   const [page, setPage] = usePageParam()
-  const { data, isLoading } = useMyBookingsQuery({ page })
-  const bookings = data?.items
+  const { data, isLoading } = useMyTicketsQuery({ page })
+  const tickets = data?.items
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-6 py-16">
@@ -28,7 +27,7 @@ export function MyBookingsPage() {
         </div>
       )}
 
-      {!isLoading && bookings?.length === 0 && (
+      {!isLoading && tickets?.length === 0 && (
         <div className="flex flex-col items-center gap-2 py-16 text-center">
           <TicketCheck className="size-10 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">You don't have any bookings yet.</p>
@@ -36,13 +35,16 @@ export function MyBookingsPage() {
       )}
 
       <div className="flex flex-col gap-4">
-        {bookings?.map((booking) => {
-          const eventKey = booking.eventId
+        {tickets?.map((ticket) => {
+          const eventKey = ticket.eventId
           const Icon = posterIcon(eventKey)
+          const live = ticket.bookings.filter((b) => b.status === 'CONFIRMED')
+          const cancelledCount = ticket.bookings.length - live.length
+          const total = live.reduce((sum, b) => sum + b.priceCents, 0)
           return (
             <Link
-              key={booking.id}
-              to={routes.bookings.detail(booking.id)}
+              key={ticket.id}
+              to={routes.bookings.detail(ticket.id)}
               className="group flex overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10 transition-all hover:-translate-y-0.5 hover:ring-foreground/25"
             >
               <div
@@ -55,39 +57,43 @@ export function MyBookingsPage() {
                 <div>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <h3 className="truncate text-sm font-semibold sm:text-base">
-                      {booking.event?.name ?? 'Event'}
+                      {ticket.event.name}
                     </h3>
-                    <BookingStatusBadge booking={booking} />
+                    {cancelledCount > 0 && (
+                      <Badge variant="secondary">
+                        {live.length === 0 ? 'Cancelled' : `${cancelledCount} cancelled`}
+                      </Badge>
+                    )}
                   </div>
                   <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
                     <MapPin className="size-3 shrink-0" />
-                    {booking.event && formatVenue(booking.event)}
+                    {formatVenue(ticket.event)}
                   </p>
-                  {booking.event?.date && (
-                    <p className="text-xs text-muted-foreground">
-                      {formatEventStart(booking.event.date)}
-                      {' · '}
-                      {formatEventEnd(booking.event.endDate)}
-                    </p>
-                  )}
+                  <p className="text-xs text-muted-foreground">
+                    {formatEventStart(ticket.event.date)}
+                    {' · '}
+                    {formatEventEnd(ticket.event.endDate)}
+                  </p>
                 </div>
 
                 <div className="flex items-center justify-between border-t border-dashed border-border pt-2.5">
                   <div className="flex flex-col gap-0.5">
                     <span className="font-mono text-xs text-muted-foreground">
-                      {booking.ticketRef}
+                      {ticket.ticketRef}
                     </span>
-                    {booking.seat && (
-                      <span className="text-xs text-muted-foreground">
-                        {booking.seat.section.name} &middot;{' '}
-                        {seatLabel(booking.seat.row, booking.seat.col, booking.seat.section.rows)}
-                      </span>
-                    )}
+                    <span className="text-xs text-muted-foreground">
+                      {ticket.bookings.length} {ticket.bookings.length === 1 ? 'seat' : 'seats'}
+                    </span>
                   </div>
                   <span
-                    className={`text-sm font-semibold ${booking.status === 'CANCELLED' ? 'text-muted-foreground line-through' : ''}`}
+                    className={`text-sm font-semibold ${live.length === 0 ? 'text-muted-foreground line-through' : ''}`}
                   >
-                    ${(booking.priceCents / 100).toFixed(2)}
+                    $
+                    {(
+                      (live.length === 0
+                        ? ticket.bookings.reduce((sum, b) => sum + b.priceCents, 0)
+                        : total) / 100
+                    ).toFixed(2)}
                   </span>
                 </div>
               </div>

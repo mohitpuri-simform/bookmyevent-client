@@ -88,7 +88,9 @@ export function OrganizerBookingsPage() {
                 <CardTitle className="text-base">{booking.user?.name ?? 'Guest'}</CardTitle>
                 <BookingStatusBadge booking={booking} />
               </div>
-              <span className="font-mono text-xs text-muted-foreground">{booking.ticketRef}</span>
+              <span className="font-mono text-xs text-muted-foreground">
+                {booking.ticket?.ticketRef}
+              </span>
             </CardHeader>
             <CardContent className="flex items-center justify-between text-sm">
               <div className="flex flex-col gap-0.5">

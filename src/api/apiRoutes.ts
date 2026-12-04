@@ -28,6 +28,8 @@ export const apiRoutes = {
   },
   me: {
     holds: '/me/holds',
+    tickets: '/me/tickets',
+    ticket: (ticketId: string) => `/me/tickets/${ticketId}`,
     bookings: '/me/bookings',
     booking: (bookingId: string) => `/me/bookings/${bookingId}`,
     cancelBooking: (bookingId: string) => `/me/bookings/${bookingId}/cancel`,

@@ -22,8 +22,9 @@ export function useCancelBookingMutation(bookingId: string) {
       apiClient.post<ApiSuccessBodyWithData<Booking>>(apiRoutes.me.cancelBooking(bookingId)),
     onSuccess: (response) => {
       if (response.status === HTTP_STATUS.OK) {
-        invalidateQuery(queryClient, [queryKeys.bookings.mineDetail, bookingId])
-        invalidateQuery(queryClient, [queryKeys.bookings.mine])
+        invalidateQuery(queryClient, [queryKeys.tickets.mineDetail])
+        invalidateQuery(queryClient, [queryKeys.tickets.mine])
+        invalidateQuery(queryClient, [queryKeys.bookings.cancellationPreview, bookingId])
         // The seat is back on sale.
         invalidateQuery(queryClient, [queryKeys.sections.list])
         showSuccessToast(response.data.message)
@@ -34,7 +35,7 @@ export function useCancelBookingMutation(bookingId: string) {
     onError: (error) => {
       showErrorToast(error)
       // The booking may have changed under us (e.g. already cancelled elsewhere).
-      invalidateQuery(queryClient, [queryKeys.bookings.mineDetail, bookingId])
+      invalidateQuery(queryClient, [queryKeys.tickets.mineDetail])
     },
   })
 }

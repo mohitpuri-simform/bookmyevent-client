@@ -8,7 +8,7 @@ import { HoldCountdown } from '../../components/checkout/HoldCountdown'
 import { PaymentForm } from '../../components/checkout/PaymentForm'
 import { routes } from '../../constants/routes'
 import { MAX_PAGE_SIZE } from '../../constants/pagination'
-import { useMyBookingsQuery } from '../../hooks/bookings/useMyBookingsQuery'
+import { useMyTicketsQuery } from '../../hooks/bookings/useMyTicketsQuery'
 import { useCheckoutStatusQuery } from '../../hooks/checkout/useCheckoutStatusQuery'
 import { useCreateCheckoutMutation } from '../../hooks/checkout/useCreateCheckoutMutation'
 import { useMyHoldsQuery } from '../../hooks/holds/useMyHoldsQuery'
@@ -29,11 +29,11 @@ export function CheckoutPage() {
   const [checkout, setCheckout] = useState<CheckoutResult | null>(null)
   const [failureMessage, setFailureMessage] = useState<string | null>(null)
 
-  const { data: bookingsPage } = useMyBookingsQuery({
+  const { data: ticketsPage } = useMyTicketsQuery({
     limit: MAX_PAGE_SIZE,
     refetchInterval: state === 'confirming' ? 2000 : false,
   })
-  const bookings = bookingsPage?.items
+  const tickets = ticketsPage?.items
 
   // A Stripe.js success callback only means Stripe took the charge — the
   // backend's webhook can still reject it (e.g. the hold expired before the
@@ -52,9 +52,11 @@ export function CheckoutPage() {
   // rather than via a setState effect, so there's no extra render pass.
   const isConfirmed = useMemo(() => {
     if (state !== 'confirming' || !checkout) return false
-    const confirmedHoldIds = new Set((bookings ?? []).map((b) => b.holdId))
+    const confirmedHoldIds = new Set(
+      (tickets ?? []).flatMap((t) => t.bookings.map((b) => b.holdId)),
+    )
     return checkout.holds.every((h) => confirmedHoldIds.has(h.holdId))
-  }, [bookings, state, checkout])
+  }, [tickets, state, checkout])
 
   const isVoided = useMemo(() => {
     if (state !== 'confirming' || isConfirmed) return false
@@ -84,9 +86,9 @@ export function CheckoutPage() {
   }
 
   if (effectiveState === 'confirmed') {
-    const ticketRefs = (bookings ?? [])
-      .filter((b) => checkout?.holds.some((h) => h.holdId === b.holdId))
-      .map((b) => b.ticketRef)
+    const ticketRefs = (tickets ?? [])
+      .filter((t) => t.bookings.some((b) => checkout?.holds.some((h) => h.holdId === b.holdId)))
+      .map((t) => t.ticketRef)
 
     return (
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
