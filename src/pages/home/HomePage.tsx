@@ -1,4 +1,4 @@
-import { CalendarCheck, ShieldCheck, Sparkles, Ticket } from 'lucide-react'
+import { CalendarCheck, ShieldCheck, Ticket } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { routes } from '../../constants/routes'
@@ -6,60 +6,56 @@ import { routes } from '../../constants/routes'
 const HIGHLIGHTS = [
   {
     icon: Ticket,
-    title: 'Real-time seat holds',
+    title: 'Seats held for you',
     description:
-      'Pick a seat and it’s reserved just for you while you check out — no race conditions.',
+      'Pick a seat and it is reserved while you check out. Nobody else can take it from under you.',
   },
   {
     icon: ShieldCheck,
-    title: 'Secure checkout',
-    description: 'Payments run through Stripe, so your card details never touch our servers.',
+    title: 'Checkout through Stripe',
+    description: 'Card details go straight to Stripe and never touch our servers.',
   },
   {
     icon: CalendarCheck,
-    title: 'One place for your tickets',
-    description: 'Every confirmed booking and ticket reference, always a click away.',
+    title: 'Every ticket in one place',
+    description:
+      'Buy several seats at once and get one ticket. Cancel any single seat later if plans change.',
   },
 ]
 
 export function HomePage() {
   return (
     <div className="flex flex-1 flex-col">
-      <section className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-6 px-6 py-24 text-center">
-        <span className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-          <Sparkles className="size-7" />
-        </span>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">
-          Book your next event in minutes
+      <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-8 px-6 pt-24 pb-20 sm:pt-32">
+        <h1 className="max-w-3xl text-4xl font-semibold sm:text-6xl">
+          Find the night out, then take the seat you want.
         </h1>
-        <p className="max-w-xl text-balance text-muted-foreground sm:text-lg">
-          Browse events, hold your favourite seat, and check out securely — all in one place.
+        <p className="max-w-xl text-lg text-muted-foreground">
+          Browse events, hold your favourite seat on the map, and pay securely. Your ticket is
+          waiting in your account the moment payment clears.
         </p>
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Button size="lg" asChild>
             <Link to={routes.events.list}>Browse events</Link>
           </Button>
-          <Button size="lg" variant="outline" asChild>
-            <Link to={routes.auth.register}>Sign up</Link>
+          <Button size="lg" variant="ghost" asChild>
+            <Link to={routes.auth.register}>Create an account</Link>
           </Button>
         </div>
       </section>
 
-      <section className="border-t border-border/60 bg-muted/10">
-        <div className="mx-auto grid w-full max-w-4xl gap-6 px-6 py-16 sm:grid-cols-3">
+      <section className="border-t border-border">
+        <dl className="mx-auto grid w-full max-w-5xl gap-x-12 gap-y-10 px-6 py-14 sm:grid-cols-3">
           {HIGHLIGHTS.map(({ icon: Icon, title, description }) => (
-            <div
-              key={title}
-              className="flex flex-col items-center gap-3 text-center sm:items-start sm:text-left"
-            >
-              <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <Icon className="size-5" />
-              </span>
-              <h2 className="text-sm font-semibold">{title}</h2>
-              <p className="text-sm text-muted-foreground">{description}</p>
+            <div key={title} className="flex flex-col gap-2">
+              <dt className="flex items-center gap-2 font-heading text-base font-semibold">
+                <Icon className="size-4 text-primary" aria-hidden />
+                {title}
+              </dt>
+              <dd className="max-w-[34ch] text-sm text-muted-foreground">{description}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
     </div>
   )

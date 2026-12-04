@@ -1,13 +1,29 @@
 import { Loader2, MapPin, TicketCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Pagination } from '../../components/Pagination'
 import { routes } from '../../constants/routes'
 import { useMyTicketsQuery } from '../../hooks/bookings/useMyTicketsQuery'
 import { usePageParam } from '../../hooks/usePageParam'
-import { posterGradient, posterIcon } from '../../lib/eventPoster'
-import { formatEventEnd, formatEventStart } from '../../lib/eventTime'
+import { posterGradient } from '../../lib/eventPoster'
+import { formatEventStart } from '../../lib/eventTime'
+import {
+  bookingSeatLabel,
+  dateBlock,
+  summarizeTicket,
+  type TicketState,
+} from '../../lib/ticketSummary'
 import { formatVenue } from '../../lib/venue'
+
+const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`
+
+function StateBadge({ state, cancelledCount }: { state: TicketState; cancelledCount: number }) {
+  if (state === 'cancelled') return <Badge variant="secondary">Cancelled</Badge>
+  if (state === 'ended') return <Badge variant="secondary">Ended</Badge>
+  if (state === 'partial') return <Badge variant="secondary">{cancelledCount} cancelled</Badge>
+  return null
+}
 
 export function MyBookingsPage() {
   const [page, setPage] = usePageParam()
@@ -15,11 +31,15 @@ export function MyBookingsPage() {
   const tickets = data?.items
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-6 py-16">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">My bookings</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Your tickets, all in one place</p>
-      </div>
+    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-10 px-6 py-16">
+      <header className="flex flex-col gap-1.5">
+        <h1 className="text-3xl font-semibold sm:text-4xl">My bookings</h1>
+        <p className="text-muted-foreground">
+          {data
+            ? `${data.pagination.total} ${data.pagination.total === 1 ? 'ticket' : 'tickets'}, newest first`
+            : 'Your tickets, newest first'}
+        </p>
+      </header>
 
       {isLoading && (
         <div className="flex items-center justify-center py-16">
@@ -28,79 +48,85 @@ export function MyBookingsPage() {
       )}
 
       {!isLoading && tickets?.length === 0 && (
-        <div className="flex flex-col items-center gap-2 py-16 text-center">
-          <TicketCheck className="size-10 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">You don't have any bookings yet.</p>
+        <div className="flex flex-col items-start gap-4 border-t border-border pt-10">
+          <TicketCheck className="size-8 text-primary" aria-hidden />
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-semibold">No tickets yet</h2>
+            <p className="text-sm text-muted-foreground">
+              Once you book a seat, your ticket shows up here.
+            </p>
+          </div>
+          <Button asChild>
+            <Link to={routes.events.list}>Browse events</Link>
+          </Button>
         </div>
       )}
 
-      <div className="flex flex-col gap-4">
+      <ul className="flex flex-col gap-5">
         {tickets?.map((ticket) => {
-          const eventKey = ticket.eventId
-          const Icon = posterIcon(eventKey)
-          const live = ticket.bookings.filter((b) => b.status === 'CONFIRMED')
-          const cancelledCount = ticket.bookings.length - live.length
-          const total = live.reduce((sum, b) => sum + b.priceCents, 0)
+          const { live, cancelledCount, liveCents, allCents, state } = summarizeTicket(ticket)
+          const { day, month } = dateBlock(ticket.event.date)
+          const dimmed = state === 'cancelled'
+          const seats = (live.length > 0 ? live : ticket.bookings).map(bookingSeatLabel)
+
           return (
-            <Link
-              key={ticket.id}
-              to={routes.bookings.detail(ticket.id)}
-              className="group flex overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10 transition-all hover:-translate-y-0.5 hover:ring-foreground/25"
-            >
-              <div
-                className={`relative flex w-24 shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br sm:w-32 ${posterGradient(eventKey)}`}
+            <li key={ticket.id}>
+              <Link
+                to={routes.bookings.detail(ticket.id)}
+                className="group relative flex overflow-hidden rounded-xl border border-border bg-card hover:border-foreground/30 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
-                <Icon className="size-9 text-foreground/15 transition-transform duration-300 group-hover:scale-110 sm:size-11" />
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between gap-3 p-4">
-                <div>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <h3 className="truncate text-sm font-semibold sm:text-base">
-                      {ticket.event.name}
-                    </h3>
-                    {cancelledCount > 0 && (
-                      <Badge variant="secondary">
-                        {live.length === 0 ? 'Cancelled' : `${cancelledCount} cancelled`}
-                      </Badge>
-                    )}
-                  </div>
-                  <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
-                    <MapPin className="size-3 shrink-0" />
-                    {formatVenue(ticket.event)}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {formatEventStart(ticket.event.date)}
-                    {' · '}
-                    {formatEventEnd(ticket.event.endDate)}
-                  </p>
+                {/* Date stub, separated from the body by a perforated edge. */}
+                <div
+                  className={`relative flex w-24 shrink-0 flex-col items-center justify-center gap-0.5 bg-gradient-to-br text-white sm:w-28 ${posterGradient(ticket.eventId)}`}
+                >
+                  <span className="font-heading text-4xl leading-none font-semibold">{day}</span>
+                  <span className="text-sm font-medium text-white/85">{month}</span>
+                </div>
+                <div className="relative w-0 border-l border-dashed border-border">
+                  <span className="absolute -top-2 -left-2 size-4 rounded-full bg-background" />
+                  <span className="absolute -bottom-2 -left-2 size-4 rounded-full bg-background" />
                 </div>
 
-                <div className="flex items-center justify-between border-t border-dashed border-border pt-2.5">
-                  <div className="flex flex-col gap-0.5">
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {ticket.ticketRef}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {ticket.bookings.length} {ticket.bookings.length === 1 ? 'seat' : 'seats'}
+                <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:p-5">
+                  <div className="flex flex-col gap-1">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                      <h2
+                        className={`truncate text-lg font-semibold ${dimmed ? 'text-muted-foreground' : ''}`}
+                      >
+                        {ticket.event.name}
+                      </h2>
+                      <StateBadge state={state} cancelledCount={cancelledCount} />
+                    </div>
+                    <p className="flex items-center gap-1.5 truncate text-sm text-muted-foreground">
+                      <MapPin className="size-3.5 shrink-0" aria-hidden />
+                      {formatVenue(ticket.event)}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {formatEventStart(ticket.event.date)}
+                    </p>
+                  </div>
+
+                  <div className="mt-auto flex items-end justify-between gap-3">
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <span className="truncate text-sm font-medium">
+                        {ticket.bookings.length === 1 ? 'Seat' : 'Seats'} {seats.join(', ')}
+                      </span>
+                      <span className="font-mono text-xs text-muted-foreground">
+                        {ticket.ticketRef}
+                      </span>
+                    </div>
+                    <span
+                      className={`shrink-0 font-heading text-lg font-semibold ${dimmed ? 'text-muted-foreground line-through' : ''}`}
+                    >
+                      {dollars(dimmed ? allCents : liveCents)}
                     </span>
                   </div>
-                  <span
-                    className={`text-sm font-semibold ${live.length === 0 ? 'text-muted-foreground line-through' : ''}`}
-                  >
-                    $
-                    {(
-                      (live.length === 0
-                        ? ticket.bookings.reduce((sum, b) => sum + b.priceCents, 0)
-                        : total) / 100
-                    ).toFixed(2)}
-                  </span>
                 </div>
-              </div>
-            </Link>
+              </Link>
+            </li>
           )
         })}
-      </div>
+      </ul>
 
       <Pagination pagination={data?.pagination} onPageChange={setPage} />
     </div>

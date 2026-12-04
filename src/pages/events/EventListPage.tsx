@@ -116,9 +116,9 @@ export function EventListPage() {
                     Ended
                   </Badge>
                 )}
-                <Icon className="absolute size-20 text-foreground/10 transition-transform duration-300 group-hover:scale-110" />
+                <Icon className="absolute size-20 text-white/15" />
                 <span
-                  className={`relative line-clamp-4 text-center font-heading text-lg leading-tight font-bold text-foreground/90 ${ended ? 'opacity-50' : ''}`}
+                  className={`relative line-clamp-4 text-center font-heading text-lg leading-tight font-bold text-white`}
                 >
                   {event.name}
                 </span>

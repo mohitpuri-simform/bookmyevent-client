@@ -9,18 +9,19 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-// No poster art in the data model — these generate a distinct, deterministic
+// Each cover is one hue at a fixed lightness/chroma, so the grid reads as a set
+// (no rainbow, glow or purple). No poster art in the data model — these generate a distinct, deterministic
 // "cover" per event (by id) instead, so the same event always looks the same
 // across the events grid, bookings list, and detail pages.
 const POSTER_GRADIENTS = [
-  'from-indigo-500/35 via-indigo-950/50 to-background',
-  'from-rose-500/35 via-rose-950/50 to-background',
-  'from-amber-500/30 via-amber-950/50 to-background',
-  'from-emerald-500/30 via-emerald-950/50 to-background',
-  'from-sky-500/35 via-sky-950/50 to-background',
-  'from-fuchsia-500/30 via-fuchsia-950/50 to-background',
-  'from-teal-500/30 via-teal-950/50 to-background',
-  'from-orange-500/30 via-orange-950/50 to-background',
+  'from-[oklch(0.46_0.1_35)] to-[oklch(0.26_0.04_35)]',
+  'from-[oklch(0.5_0.1_75)] to-[oklch(0.28_0.04_75)]',
+  'from-[oklch(0.44_0.09_150)] to-[oklch(0.25_0.04_150)]',
+  'from-[oklch(0.46_0.08_195)] to-[oklch(0.26_0.04_195)]',
+  'from-[oklch(0.44_0.08_235)] to-[oklch(0.25_0.04_235)]',
+  'from-[oklch(0.45_0.1_15)] to-[oklch(0.25_0.04_15)]',
+  'from-[oklch(0.46_0.08_115)] to-[oklch(0.26_0.04_115)]',
+  'from-[oklch(0.42_0.07_260)] to-[oklch(0.24_0.03_260)]',
 ] as const
 
 const POSTER_ICONS: LucideIcon[] = [
