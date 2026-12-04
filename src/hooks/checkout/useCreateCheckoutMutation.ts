@@ -9,9 +9,10 @@ import type { CheckoutResult } from '../../types/checkout'
 export function useCreateCheckoutMutation() {
   return useMutation({
     mutationKey: [queryKeys.checkout.create],
-    mutationFn: (holdIds: string[]) =>
+    mutationFn: ({ holdIds, couponCode }: { holdIds: string[]; couponCode?: string }) =>
       apiClient.post<ApiSuccessBodyWithData<CheckoutResult>>(apiRoutes.checkout.create, {
         holdIds,
+        couponCode,
       }),
     onError: (error) => {
       showErrorToast(error)

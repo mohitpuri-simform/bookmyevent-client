@@ -1,4 +1,4 @@
-import { CalendarCheck, Loader2, Plus, TicketCheck } from 'lucide-react'
+import { CalendarCheck, Loader2, Plus, TicketCheck, Tag } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -121,6 +121,19 @@ export function OrganizerEventsPage() {
                 >
                   <TicketCheck />
                   View bookings
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-fit"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    navigate(routes.organizer.eventCoupons(event.id))
+                  }}
+                >
+                  <Tag />
+                  Coupons
                 </Button>
               </CardContent>
             </Card>

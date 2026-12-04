@@ -13,6 +13,7 @@ import { CheckoutPage } from './pages/checkout/CheckoutPage'
 import { EventListPage } from './pages/events/EventListPage'
 import { EventSeatMapPage } from './pages/events/EventSeatMapPage'
 import { HomePage } from './pages/home/HomePage'
+import { OrganizerCouponsPage } from './pages/organizer/OrganizerCouponsPage'
 import { CreateEventPage } from './pages/organizer/CreateEventPage'
 import { EditEventPage } from './pages/organizer/EditEventPage'
 import { EventSectionsPage } from './pages/organizer/EventSectionsPage'
@@ -59,6 +60,10 @@ function App() {
           <Route
             path={routes.organizer.eventBookings(':eventId')}
             element={<OrganizerBookingsPage />}
+          />
+          <Route
+            path={routes.organizer.eventCoupons(':eventId')}
+            element={<OrganizerCouponsPage />}
           />
           <Route path={routes.organizer.wallet} element={<WalletPage />} />
         </Route>

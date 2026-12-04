@@ -67,8 +67,15 @@ function SeatRow({ booking, eventOver }: { booking: Booking; eventOver: boolean 
           </span>
           <span className="text-sm text-muted-foreground">{booking.seat?.section.name}</span>
         </div>
-        <span className={`font-medium ${cancelled ? 'text-muted-foreground line-through' : ''}`}>
+        <span
+          className={`text-right font-medium ${cancelled ? 'text-muted-foreground line-through' : ''}`}
+        >
           {dollars(booking.priceCents)}
+          {booking.discountCents > 0 && (
+            <span className="block text-xs font-normal text-muted-foreground">
+              {dollars(booking.discountCents)} coupon applied
+            </span>
+          )}
         </span>
       </div>
 

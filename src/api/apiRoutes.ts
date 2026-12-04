@@ -24,6 +24,7 @@ export const apiRoutes = {
   },
   checkout: {
     create: '/checkout',
+    couponPreview: '/checkout/coupon-preview',
     status: (paymentIntentId: string) => `/checkout/${paymentIntentId}/status`,
   },
   me: {
@@ -43,6 +44,9 @@ export const apiRoutes = {
     eventDetail: (eventId: string) => `/organiser/events/${eventId}`,
     eventBookings: (eventId: string) => `/organiser/events/${eventId}/bookings`,
     cancelEvent: (eventId: string) => `/organiser/events/${eventId}/cancel`,
+    coupons: (eventId: string) => `/organiser/events/${eventId}/coupons`,
+    coupon: (eventId: string, couponId: string) =>
+      `/organiser/events/${eventId}/coupons/${couponId}`,
     stripeConnect: '/organiser/stripe/connect',
     wallet: '/organiser/wallet',
     walletWithdraw: '/organiser/wallet/withdraw',

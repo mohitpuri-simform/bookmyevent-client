@@ -3,6 +3,7 @@ import { AlertTriangle, Loader2, TicketCheck } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { HoldCountdown } from '../../components/checkout/HoldCountdown'
 import { PaymentForm } from '../../components/checkout/PaymentForm'
@@ -10,10 +11,12 @@ import { routes } from '../../constants/routes'
 import { MAX_PAGE_SIZE } from '../../constants/pagination'
 import { useMyTicketsQuery } from '../../hooks/bookings/useMyTicketsQuery'
 import { useCheckoutStatusQuery } from '../../hooks/checkout/useCheckoutStatusQuery'
+import { useCouponPreviewMutation } from '../../hooks/coupons/useCouponPreviewMutation'
 import { useCreateCheckoutMutation } from '../../hooks/checkout/useCreateCheckoutMutation'
 import { useMyHoldsQuery } from '../../hooks/holds/useMyHoldsQuery'
 import { getStripe } from '../../lib/stripe'
 import type { CheckoutResult } from '../../types/checkout'
+import type { CouponPreview } from '../../types/coupons'
 
 type CheckoutState =
   'reviewing' | 'starting' | 'paying' | 'confirming' | 'confirmed' | 'voided' | 'failed' | 'expired'
@@ -24,6 +27,9 @@ export function CheckoutPage() {
   const navigate = useNavigate()
   const { data: myHolds, isLoading: isLoadingHolds } = useMyHoldsQuery()
   const createCheckoutMutation = useCreateCheckoutMutation()
+  const couponPreviewMutation = useCouponPreviewMutation()
+  const [couponInput, setCouponInput] = useState('')
+  const [coupon, setCoupon] = useState<CouponPreview | null>(null)
 
   const [state, setState] = useState<CheckoutState>('reviewing')
   const [checkout, setCheckout] = useState<CheckoutResult | null>(null)
@@ -65,11 +71,27 @@ export function CheckoutPage() {
 
   const effectiveState = isConfirmed ? 'confirmed' : isVoided ? 'voided' : state
 
+  async function handleApplyCoupon() {
+    if (!myHolds || !couponInput.trim()) return
+    try {
+      const response = await couponPreviewMutation.mutateAsync({
+        holdIds: myHolds.holds.map((h) => h.holdId),
+        couponCode: couponInput.trim(),
+      })
+      setCoupon(response.data.data)
+    } catch {
+      setCoupon(null)
+    }
+  }
+
   async function handleStartPayment() {
     if (!myHolds || myHolds.holds.length === 0) return
     setState('starting')
     try {
-      const response = await createCheckoutMutation.mutateAsync(myHolds.holds.map((h) => h.holdId))
+      const response = await createCheckoutMutation.mutateAsync({
+        holdIds: myHolds.holds.map((h) => h.holdId),
+        couponCode: coupon?.code,
+      })
       setCheckout(response.data.data)
       setState('paying')
     } catch {
@@ -179,9 +201,51 @@ export function CheckoutPage() {
               </li>
             ))}
           </ul>
+          {state === 'reviewing' && !coupon && (
+            <form
+              className="flex gap-2"
+              onSubmit={(e) => {
+                e.preventDefault()
+                void handleApplyCoupon()
+              }}
+            >
+              <Input
+                value={couponInput}
+                onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                placeholder="Coupon code"
+                maxLength={20}
+                autoComplete="off"
+                aria-label="Coupon code"
+              />
+              <Button
+                type="submit"
+                variant="outline"
+                disabled={!couponInput.trim() || couponPreviewMutation.isPending}
+              >
+                Apply
+              </Button>
+            </form>
+          )}
+          {coupon && (
+            <div className="flex items-center justify-between text-sm">
+              <span>
+                Coupon <span className="font-mono font-medium">{coupon.code}</span>
+                {state === 'reviewing' && (
+                  <button
+                    type="button"
+                    className="ml-2 text-xs text-muted-foreground underline"
+                    onClick={() => setCoupon(null)}
+                  >
+                    Remove
+                  </button>
+                )}
+              </span>
+              <span>-${(coupon.discountCents / 100).toFixed(2)}</span>
+            </div>
+          )}
           <div className="flex justify-between border-t border-border pt-3 text-sm font-medium">
             <span>Total</span>
-            <span>${(totalCents / 100).toFixed(2)}</span>
+            <span>${((totalCents - (coupon?.discountCents ?? 0)) / 100).toFixed(2)}</span>
           </div>
 
           {state === 'reviewing' && (

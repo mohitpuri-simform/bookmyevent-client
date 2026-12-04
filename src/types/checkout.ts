@@ -9,6 +9,9 @@ export interface CheckoutResult {
   paymentIntentId: string
   clientSecret: string
   amountCents: number
+  subtotalCents: number
+  discountCents: number
+  couponCode: string | null
   holds: CheckoutHold[]
 }
 

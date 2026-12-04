@@ -33,6 +33,12 @@ export const queryKeys = {
     release: 'holds-release',
     mine: 'holds-mine',
   },
+  coupons: {
+    list: 'coupons-list',
+    create: 'coupons-create',
+    update: 'coupons-update',
+    preview: 'coupons-preview',
+  },
   checkout: {
     create: 'checkout-create',
     status: 'checkout-status',

@@ -9,7 +9,9 @@ export interface Booking {
   seatId: string
   userId: string
   eventId: string
+  /** What was actually paid for this seat, after any coupon. */
   priceCents: number
+  discountCents: number
   /** The ticket (one reference per purchase per event) this seat belongs to. */
   ticket?: { id: string; ticketRef: string }
   status: BookingStatus
