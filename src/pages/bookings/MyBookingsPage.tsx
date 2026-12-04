@@ -1,5 +1,6 @@
 import { Loader2, MapPin, TicketCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { BookingStatusBadge } from '../../components/BookingStatusBadge'
 import { Pagination } from '../../components/Pagination'
 import { routes } from '../../constants/routes'
 import { useMyBookingsQuery } from '../../hooks/bookings/useMyBookingsQuery'
@@ -18,9 +19,7 @@ export function MyBookingsPage() {
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-6 py-16">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">My bookings</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Your confirmed tickets, all in one place
-        </p>
+        <p className="mt-1 text-sm text-muted-foreground">Your tickets, all in one place</p>
       </div>
 
       {isLoading && (
@@ -32,9 +31,7 @@ export function MyBookingsPage() {
       {!isLoading && bookings?.length === 0 && (
         <div className="flex flex-col items-center gap-2 py-16 text-center">
           <TicketCheck className="size-10 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">
-            You don't have any confirmed bookings yet.
-          </p>
+          <p className="text-sm text-muted-foreground">You don't have any bookings yet.</p>
         </div>
       )}
 
@@ -56,9 +53,12 @@ export function MyBookingsPage() {
 
               <div className="flex flex-1 flex-col justify-between gap-3 p-4">
                 <div>
-                  <h3 className="truncate text-sm font-semibold sm:text-base">
-                    {booking.event?.name ?? 'Event'}
-                  </h3>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <h3 className="truncate text-sm font-semibold sm:text-base">
+                      {booking.event?.name ?? 'Event'}
+                    </h3>
+                    <BookingStatusBadge booking={booking} />
+                  </div>
                   <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
                     <MapPin className="size-3 shrink-0" />
                     {booking.event && formatVenue(booking.event)}
@@ -84,7 +84,9 @@ export function MyBookingsPage() {
                       </span>
                     )}
                   </div>
-                  <span className="text-sm font-semibold">
+                  <span
+                    className={`text-sm font-semibold ${booking.status === 'CANCELLED' ? 'text-muted-foreground line-through' : ''}`}
+                  >
                     ${(booking.priceCents / 100).toFixed(2)}
                   </span>
                 </div>

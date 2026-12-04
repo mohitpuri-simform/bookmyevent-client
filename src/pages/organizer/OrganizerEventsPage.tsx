@@ -71,11 +71,23 @@ export function OrganizerEventsPage() {
                     <CalendarCheck className="size-4.5" />
                   </span>
                   <div className="flex items-center gap-1.5">
-                    {hasEventEnded(event) && <Badge variant="destructive">Ended</Badge>}
+                    {hasEventEnded(event) && event.status !== EVENT_STATUS.CANCELLED && (
+                      <Badge variant="destructive">Ended</Badge>
+                    )}
                     <Badge
-                      variant={event.status === EVENT_STATUS.PUBLISHED ? 'default' : 'secondary'}
+                      variant={
+                        event.status === EVENT_STATUS.CANCELLED
+                          ? 'destructive'
+                          : event.status === EVENT_STATUS.PUBLISHED
+                            ? 'default'
+                            : 'secondary'
+                      }
                     >
-                      {event.status === EVENT_STATUS.PUBLISHED ? 'Published' : 'Draft'}
+                      {event.status === EVENT_STATUS.CANCELLED
+                        ? 'Cancelled'
+                        : event.status === EVENT_STATUS.PUBLISHED
+                          ? 'Published'
+                          : 'Draft'}
                     </Badge>
                   </div>
                 </div>

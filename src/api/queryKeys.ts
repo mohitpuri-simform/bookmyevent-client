@@ -19,6 +19,7 @@ export const queryKeys = {
     update: 'events-update',
     publish: 'events-publish',
     unpublish: 'events-unpublish',
+    cancel: 'events-cancel',
   },
   sections: {
     list: 'sections-list',
@@ -40,6 +41,8 @@ export const queryKeys = {
     mine: 'bookings-mine',
     mineDetail: 'bookings-mine-detail',
     organiser: 'bookings-organiser',
+    cancel: 'bookings-cancel',
+    cancellationPreview: 'bookings-cancellation-preview',
   },
   support: {
     createTicket: 'support-create-ticket',

@@ -30,6 +30,8 @@ export const apiRoutes = {
     holds: '/me/holds',
     bookings: '/me/bookings',
     booking: (bookingId: string) => `/me/bookings/${bookingId}`,
+    cancelBooking: (bookingId: string) => `/me/bookings/${bookingId}/cancel`,
+    cancellationPreview: (bookingId: string) => `/me/bookings/${bookingId}/cancellation-preview`,
   },
   support: {
     tickets: '/support/tickets',
@@ -38,6 +40,7 @@ export const apiRoutes = {
     events: '/organiser/events',
     eventDetail: (eventId: string) => `/organiser/events/${eventId}`,
     eventBookings: (eventId: string) => `/organiser/events/${eventId}/bookings`,
+    cancelEvent: (eventId: string) => `/organiser/events/${eventId}/cancel`,
     stripeConnect: '/organiser/stripe/connect',
     wallet: '/organiser/wallet',
     walletWithdraw: '/organiser/wallet/withdraw',

@@ -7,7 +7,10 @@ export interface WalletSummary {
   platformFeeCents: number
   stripeFeeCents: number
   withdrawnCents: number
+  /** Net of refund clawbacks, so it can be negative. */
   availableCents: number
+  /** Owed back to the platform from refunds on money already withdrawn. */
+  owedCents: number
 }
 
 export interface ConnectOnboardingLink {

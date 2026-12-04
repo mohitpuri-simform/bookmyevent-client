@@ -18,6 +18,7 @@ import { useReleaseHoldMutation } from '../../hooks/holds/useReleaseHoldMutation
 import { useSectionsQuery } from '../../hooks/sections/useSectionsQuery'
 import { invalidateQuery } from '../../lib/queryClient'
 import { formatEventEnd, formatEventStart, hasEventEnded } from '../../lib/eventTime'
+import { EVENT_STATUS } from '../../shared/constants/event/status'
 import { formatVenue } from '../../lib/venue'
 
 export function EventSeatMapPage() {
@@ -73,7 +74,9 @@ export function EventSeatMapPage() {
   }, [myHolds])
 
   const isLoading = isLoadingEvent || isLoadingSections
-  const eventEnded = event ? hasEventEnded(event) : false
+  const eventCancelled = event?.status === EVENT_STATUS.CANCELLED
+  // A cancelled event is as unsellable as an ended one.
+  const eventEnded = event ? hasEventEnded(event) || eventCancelled : false
 
   function handleSeatClick(seatId: string) {
     if (eventEnded) return
@@ -113,8 +116,14 @@ export function EventSeatMapPage() {
         <div className="flex items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           <CalendarX className="size-5 shrink-0" />
           <div>
-            <p className="font-medium">This event has ended</p>
-            <p className="text-destructive/80">Seats can no longer be booked.</p>
+            <p className="font-medium">
+              {eventCancelled ? 'This event has been cancelled' : 'This event has ended'}
+            </p>
+            <p className="text-destructive/80">
+              {eventCancelled
+                ? 'Seats can no longer be booked. Anyone who had a ticket is being refunded in full.'
+                : 'Seats can no longer be booked.'}
+            </p>
           </div>
         </div>
       )}

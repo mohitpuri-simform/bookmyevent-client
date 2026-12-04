@@ -134,14 +134,25 @@ export function WalletPage() {
               <Badge variant="secondary">Connected</Badge>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
-              <span className="text-3xl font-semibold">${money(wallet.availableCents)}</span>
+              <span
+                className={`text-3xl font-semibold ${wallet.availableCents < 0 ? 'text-destructive' : ''}`}
+              >
+                {wallet.availableCents < 0 ? '-' : ''}${money(Math.abs(wallet.availableCents))}
+              </span>
+              {wallet.owedCents > 0 && (
+                <p className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                  You owe ${money(wallet.owedCents)} from refunds on cancelled bookings (and Stripe
+                  fees on cancelled events) whose earnings you already withdrew. It's deducted from
+                  your future earnings, and you can't withdraw until your balance is positive again.
+                </p>
+              )}
               <Button
                 className="w-fit"
                 onClick={() => withdrawMutation.mutate()}
                 disabled={wallet.availableCents <= 0 || withdrawMutation.isPending}
               >
                 {withdrawMutation.isPending && <Loader2 className="animate-spin" />}
-                Withdraw ${money(wallet.availableCents)}
+                Withdraw ${money(Math.max(0, wallet.availableCents))}
               </Button>
             </CardContent>
           </Card>

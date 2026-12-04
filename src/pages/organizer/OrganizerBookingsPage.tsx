@@ -2,6 +2,7 @@ import { AxiosError } from 'axios'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { BookingStatusBadge } from '../../components/BookingStatusBadge'
 import { Pagination } from '../../components/Pagination'
 import { usePageParam } from '../../hooks/usePageParam'
 import { useMyEventQuery } from '../../hooks/events/useMyEventQuery'
@@ -83,7 +84,10 @@ export function OrganizerBookingsPage() {
         {bookings?.map((booking) => (
           <Card key={booking.id}>
             <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
-              <CardTitle className="text-base">{booking.user?.name ?? 'Guest'}</CardTitle>
+              <div className="flex flex-wrap items-center gap-2">
+                <CardTitle className="text-base">{booking.user?.name ?? 'Guest'}</CardTitle>
+                <BookingStatusBadge booking={booking} />
+              </div>
               <span className="font-mono text-xs text-muted-foreground">{booking.ticketRef}</span>
             </CardHeader>
             <CardContent className="flex items-center justify-between text-sm">
@@ -96,7 +100,11 @@ export function OrganizerBookingsPage() {
                   </span>
                 )}
               </div>
-              <span className="font-medium">${(booking.priceCents / 100).toFixed(2)}</span>
+              <span
+                className={`font-medium ${booking.status === 'CANCELLED' ? 'text-muted-foreground line-through' : ''}`}
+              >
+                ${(booking.priceCents / 100).toFixed(2)}
+              </span>
             </CardContent>
           </Card>
         ))}
