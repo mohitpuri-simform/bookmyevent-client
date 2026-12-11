@@ -44,9 +44,13 @@ export const apiRoutes = {
     eventDetail: (eventId: string) => `/organiser/events/${eventId}`,
     eventBookings: (eventId: string) => `/organiser/events/${eventId}/bookings`,
     cancelEvent: (eventId: string) => `/organiser/events/${eventId}/cancel`,
+    checkInTicket: (eventId: string, ticketRef: string) =>
+      `/organiser/events/${eventId}/check-in/${encodeURIComponent(ticketRef)}`,
+    checkIn: (eventId: string) => `/organiser/events/${eventId}/check-in`,
     coupons: (eventId: string) => `/organiser/events/${eventId}/coupons`,
     coupon: (eventId: string, couponId: string) =>
       `/organiser/events/${eventId}/coupons/${couponId}`,
+    analytics: '/organiser/analytics',
     stripeConnect: '/organiser/stripe/connect',
     wallet: '/organiser/wallet',
     walletWithdraw: '/organiser/wallet/withdraw',

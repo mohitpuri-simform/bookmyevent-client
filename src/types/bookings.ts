@@ -15,6 +15,8 @@ export interface Booking {
   /** The ticket (one reference per purchase per event) this seat belongs to. */
   ticket?: { id: string; ticketRef: string }
   status: BookingStatus
+  /** Set once the seat has been scanned at the door. */
+  checkedInAt?: string | null
   cancelledAt: string | null
   cancelledBy: 'USER' | 'ORGANISER' | null
   /** null while the booking is live; tracks the Stripe refund once cancelled. */

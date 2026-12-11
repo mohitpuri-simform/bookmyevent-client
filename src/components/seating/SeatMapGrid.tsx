@@ -20,12 +20,16 @@ interface SeatMapGridProps {
   disabled?: boolean
 }
 
-const STATUS_STYLES: Record<SeatDisplayStatus, string> = {
+const UNAVAILABLE_STYLE = 'border-border bg-foreground/10 text-muted-foreground cursor-not-allowed'
+
+export const STATUS_STYLES: Record<SeatDisplayStatus, string> = {
   AVAILABLE: 'border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 cursor-pointer',
   HELD_BY_ME:
-    'border-amber-500/60 bg-amber-500/15 text-amber-700 dark:text-amber-400 cursor-pointer',
-  HELD_BY_OTHER: 'border-border bg-muted text-muted-foreground cursor-not-allowed',
-  BOOKED: 'border-border bg-foreground/10 text-muted-foreground cursor-not-allowed',
+    'border-emerald-500 bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-semibold cursor-pointer',
+  // Held-by-someone-else and booked are deliberately styled the same: either way the seat
+  // isn't available to this user.
+  HELD_BY_OTHER: UNAVAILABLE_STYLE,
+  BOOKED: UNAVAILABLE_STYLE,
 }
 
 const SEAT_SIZE = '1.75rem'

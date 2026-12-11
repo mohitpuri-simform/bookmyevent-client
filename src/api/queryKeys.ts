@@ -33,6 +33,10 @@ export const queryKeys = {
     release: 'holds-release',
     mine: 'holds-mine',
   },
+  checkIn: {
+    lookup: 'check-in-lookup',
+    submit: 'check-in-submit',
+  },
   coupons: {
     list: 'coupons-list',
     create: 'coupons-create',
@@ -56,6 +60,9 @@ export const queryKeys = {
   },
   support: {
     createTicket: 'support-create-ticket',
+  },
+  analytics: {
+    organiser: 'analytics-organiser',
   },
   wallet: {
     summary: 'wallet-summary',

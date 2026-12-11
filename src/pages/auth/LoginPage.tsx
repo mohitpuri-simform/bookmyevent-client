@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PasswordInput } from '@/components/ui/password-input'
+import { GoogleSignInButton } from '../../components/GoogleSignInButton'
 import { routes } from '../../constants/routes'
 import { useLoginMutation } from '../../hooks/auth/useLoginMutation'
 import { loginSchema, type LoginPayload } from '../../schemas/auth/loginSchema'
@@ -88,6 +89,9 @@ export function LoginPage() {
               </Link>
             </p>
           </form>
+          <div className="mt-5">
+            <GoogleSignInButton />
+          </div>
         </CardContent>
       </Card>
     </div>

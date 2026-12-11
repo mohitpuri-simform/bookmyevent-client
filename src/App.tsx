@@ -13,6 +13,8 @@ import { CheckoutPage } from './pages/checkout/CheckoutPage'
 import { EventListPage } from './pages/events/EventListPage'
 import { EventSeatMapPage } from './pages/events/EventSeatMapPage'
 import { HomePage } from './pages/home/HomePage'
+import { OrganizerAnalyticsPage } from './pages/organizer/OrganizerAnalyticsPage'
+import { OrganizerCheckInPage } from './pages/organizer/OrganizerCheckInPage'
 import { OrganizerCouponsPage } from './pages/organizer/OrganizerCouponsPage'
 import { CreateEventPage } from './pages/organizer/CreateEventPage'
 import { EditEventPage } from './pages/organizer/EditEventPage'
@@ -62,9 +64,14 @@ function App() {
             element={<OrganizerBookingsPage />}
           />
           <Route
+            path={routes.organizer.eventCheckIn(':eventId')}
+            element={<OrganizerCheckInPage />}
+          />
+          <Route
             path={routes.organizer.eventCoupons(':eventId')}
             element={<OrganizerCouponsPage />}
           />
+          <Route path={routes.organizer.analytics} element={<OrganizerAnalyticsPage />} />
           <Route path={routes.organizer.wallet} element={<WalletPage />} />
         </Route>
       </Route>

@@ -57,6 +57,11 @@ export function Layout() {
                     <Link to={routes.organizer.events}>My events</Link>
                   </Button>
                 )}
+                {user.role === ROLES.ORGANISER && (
+                  <Button variant="ghost" asChild>
+                    <Link to={routes.organizer.analytics}>Analytics</Link>
+                  </Button>
+                )}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button className="ml-1 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50">

@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils'
 import { routes } from '../../constants/routes'
 import { useRegisterMutation } from '../../hooks/auth/useRegisterMutation'
 import { registerSchema, type RegisterFormValues } from '../../schemas/auth/registerSchema'
+import { GoogleSignInButton } from '../../components/GoogleSignInButton'
 import { ROLES } from '../../shared/constants/auth/role'
 import type { Role } from '../../types/auth'
 
@@ -35,6 +36,7 @@ export function RegisterPage() {
     register,
     handleSubmit,
     control,
+    watch,
     formState: { errors },
   } = useForm<RegisterFormValues>({
     mode: 'onTouched',
@@ -164,6 +166,9 @@ export function RegisterPage() {
               </Link>
             </p>
           </form>
+          <div className="mt-5">
+            <GoogleSignInButton role={watch('role')} />
+          </div>
         </CardContent>
       </Card>
     </div>

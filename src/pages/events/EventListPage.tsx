@@ -53,12 +53,8 @@ export function EventListPage() {
           )}
         </div>
 
-        <div
-          className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${hasFilter ? 'border-primary bg-primary/10' : 'border-border bg-muted/20'}`}
-        >
-          <ListFilter
-            className={`size-4 shrink-0 ${hasFilter ? 'text-primary' : 'text-muted-foreground'}`}
-          />
+        <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/20 px-3 py-2">
+          <ListFilter className="size-4 shrink-0 text-muted-foreground" />
           <Label htmlFor="startFrom" className="text-xs whitespace-nowrap text-muted-foreground">
             Filter · Starts from
           </Label>

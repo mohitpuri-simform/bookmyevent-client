@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { MAX_HOLDS_PER_USER } from '../../constants/holds'
 import { queryKeys } from '../../api/queryKeys'
 import { CartBar } from '../../components/checkout/CartBar'
+import { SeatLegend } from '@/components/seating/SeatLegend'
 import { SeatMapGrid, type SeatDisplayStatus } from '../../components/seating/SeatMapGrid'
 import { SectionDivider } from '../../components/seating/SectionDivider'
 import { StageBanner } from '../../components/seating/StageBanner'
@@ -105,7 +106,7 @@ export function EventSeatMapPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-16 pb-28">
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-16 pb-28">
       {isLoading && (
         <div className="flex items-center justify-center py-16">
           <Loader2 className="size-6 animate-spin text-muted-foreground" />
@@ -143,33 +144,36 @@ export function EventSeatMapPage() {
       )}
 
       {sections && sections.length > 0 && (
-        <div className="flex flex-col gap-6 rounded-lg border border-border bg-muted/10 p-4 sm:p-6">
-          <StageBanner />
-          {sections.map((section) => (
-            <div key={section.id} className="flex flex-col gap-3">
-              <SectionDivider
-                label={section.name}
-                sublabel={`$${(section.priceCents / 100).toFixed(2)} per seat`}
-              />
-              <div className="overflow-x-auto rounded-md bg-muted/20 p-3">
-                <SeatMapGrid
-                  rows={section.rows}
-                  seatsPerRow={section.seatsPerRow}
-                  aisleAfterSeat={section.aisleAfterSeat}
-                  seats={section.seats.map((seat) => ({
-                    id: seat.id,
-                    row: seat.row,
-                    col: seat.col,
-                    status: seatDisplayStatus(seat.id, seat.status),
-                  }))}
-                  onSeatClick={handleSeatClick}
-                  disabled={
-                    eventEnded || holdSeatMutation.isPending || releaseHoldMutation.isPending
-                  }
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+          <div className="flex min-w-0 flex-1 flex-col gap-6 rounded-lg border border-border bg-muted/10 p-4 sm:p-6">
+            <StageBanner />
+            {sections.map((section) => (
+              <div key={section.id} className="flex flex-col gap-3">
+                <SectionDivider
+                  label={section.name}
+                  sublabel={`$${(section.priceCents / 100).toFixed(2)} per seat`}
                 />
+                <div className="overflow-x-auto rounded-md bg-muted/20 p-3">
+                  <SeatMapGrid
+                    rows={section.rows}
+                    seatsPerRow={section.seatsPerRow}
+                    aisleAfterSeat={section.aisleAfterSeat}
+                    seats={section.seats.map((seat) => ({
+                      id: seat.id,
+                      row: seat.row,
+                      col: seat.col,
+                      status: seatDisplayStatus(seat.id, seat.status),
+                    }))}
+                    onSeatClick={handleSeatClick}
+                    disabled={
+                      eventEnded || holdSeatMutation.isPending || releaseHoldMutation.isPending
+                    }
+                  />
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
+          <SeatLegend />
         </div>
       )}
 

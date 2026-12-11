@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, Loader2, MapPin } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, CalendarPlus, Loader2, MapPin, Wallet } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { BookingStatusBadge } from '../../components/BookingStatusBadge'
@@ -6,6 +6,9 @@ import { ConfirmButton } from '../../components/ConfirmButton'
 import { useCancelBookingMutation } from '../../hooks/bookings/useCancelBookingMutation'
 import { useCancellationPreviewQuery } from '../../hooks/bookings/useCancellationPreviewQuery'
 import { routes } from '../../constants/routes'
+import { TicketQr } from '../../components/TicketQr'
+import { useWalletPassMutation } from '../../hooks/bookings/useWalletPassMutation'
+import { downloadIcs, googleCalendarUrl, type CalendarEvent } from '../../lib/calendar'
 import { useMyTicketQuery } from '../../hooks/bookings/useMyTicketQuery'
 import { posterGradient, posterIcon } from '../../lib/eventPoster'
 import { bookingSeatLabel, dateBlock, summarizeTicket } from '../../lib/ticketSummary'
@@ -51,7 +54,8 @@ function RefundNotice({ booking }: { booking: Booking }) {
 /** One seat on a ticket, with its own cancel control: seats are cancelled independently. */
 function SeatRow({ booking, eventOver }: { booking: Booking; eventOver: boolean }) {
   const cancelMutation = useCancelBookingMutation(booking.id)
-  const canCancel = booking.status === 'CONFIRMED' && !eventOver
+  const checkedIn = !!booking.checkedInAt
+  const canCancel = booking.status === 'CONFIRMED' && !eventOver && !checkedIn
   const preview = useCancellationPreviewQuery(booking.id, canCancel)
   const refundKnown = preview.data?.refundCents != null && preview.data.stripeFeeCents != null
   const cancelled = booking.status === 'CANCELLED'
@@ -78,6 +82,13 @@ function SeatRow({ booking, eventOver }: { booking: Booking; eventOver: boolean 
           )}
         </span>
       </div>
+
+      {checkedIn && !cancelled && (
+        <p className="text-sm text-muted-foreground">
+          Checked in {new Date(booking.checkedInAt!).toLocaleString()}. This seat can no longer be
+          cancelled.
+        </p>
+      )}
 
       {cancelled && (
         <div className="flex flex-col items-start gap-2">
@@ -114,6 +125,21 @@ export function BookingDetailPage() {
   const eventOver = ticket ? hasEventEnded(ticket.event) : false
   const summary = ticket ? summarizeTicket(ticket) : null
   const when = ticket ? dateBlock(ticket.event.date) : null
+  const walletPass = useWalletPassMutation(ticketId ?? '')
+  const calendarEvent: CalendarEvent | null = ticket
+    ? {
+        id: ticket.eventId,
+        name: ticket.event.name,
+        date: ticket.event.date,
+        endDate: ticket.event.endDate,
+        location: formatVenue(ticket.event),
+        description: `Ticket ${ticket.ticketRef}`,
+      }
+    : null
+  const liveSeats = ticket?.bookings.filter((b) => b.status === 'CONFIRMED') ?? []
+  const live = liveSeats.length
+  const entered = liveSeats.filter((b) => b.checkedInAt).length
+  const canAddToApps = summary?.state === 'active' || summary?.state === 'partial'
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-6 py-6">
@@ -175,15 +201,46 @@ export function BookingDetailPage() {
               <span className="absolute -top-2.5 -right-2.5 size-5 rounded-full bg-background" />
             </div>
 
-            <div className="flex flex-col gap-1 p-5">
-              <span className="text-sm text-muted-foreground">Ticket reference</span>
-              <span className="font-mono text-2xl font-semibold tracking-wide">
-                {ticket.ticketRef}
-              </span>
-              <span className="text-sm text-muted-foreground">
-                Booked {new Date(ticket.createdAt).toLocaleDateString()}
-              </span>
+            <div className="flex items-center justify-between gap-4 p-5">
+              <div className="flex min-w-0 flex-col gap-1">
+                <span className="text-sm text-muted-foreground">Ticket reference</span>
+                <span className="font-mono text-2xl font-semibold tracking-wide">
+                  {ticket.ticketRef}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  Booked {new Date(ticket.createdAt).toLocaleDateString()}
+                </span>
+                {canAddToApps && (
+                  <span className="mt-1 text-sm font-medium">
+                    {entered} of {live} {live === 1 ? 'person' : 'people'} entered
+                  </span>
+                )}
+              </div>
+              {canAddToApps && <TicketQr value={ticket.ticketRef} />}
             </div>
+
+            {canAddToApps && calendarEvent && (
+              <div className="flex flex-wrap gap-2 border-t border-border p-5 pt-4">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => walletPass.mutate()}
+                  disabled={walletPass.isPending}
+                >
+                  {walletPass.isPending ? <Loader2 className="animate-spin" /> : <Wallet />}
+                  Add to Google Wallet
+                </Button>
+                <Button variant="outline" size="sm" asChild>
+                  <a href={googleCalendarUrl(calendarEvent)} target="_blank" rel="noreferrer">
+                    <CalendarPlus />
+                    Google Calendar
+                  </a>
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => downloadIcs(calendarEvent)}>
+                  Download .ics
+                </Button>
+              </div>
+            )}
           </article>
 
           {/* Right: seats and cancellation, all in view. */}
